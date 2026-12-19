@@ -17,7 +17,11 @@ class CoreMetricsImport implements ToModel, WithHeadingRow
 
     public function model(array $row)
     {
-        if (!isset($row['produk_yang_terjual_melalui_afiliasi']) && !isset($row['produk_yang_terjual_mel'])) {
+        // TikTok mengganti nama kolom "melalui afiliasi" menjadi "dari kreator".
+        $itemsSold = $row['produk_yang_terjual_melalui_afiliasi'] ?? $row['produk_yang_terjual_mel'] ?? $row['produk_yang_terjual_dari_kreator'] ?? null;
+
+        // Lewati baris yang bukan data angka, mis. baris keterangan kolom dari TikTok.
+        if (!is_numeric($itemsSold)) {
             return null;
         }
 
@@ -31,7 +35,7 @@ class CoreMetricsImport implements ToModel, WithHeadingRow
                 'aov'                        => $this->cleanCurrency($row['aov'] ?? 0),
                 'estimated_commission'       => $this->cleanCurrency($row['perkiraan_komisi'] ?? 0),
                 
-                'items_sold'                 => $row['produk_yang_terjual_melalui_afiliasi'] ?? ($row['produk_yang_terjual_mel'] ?? 0),
+                'items_sold'                 => $itemsSold,
                 'items_returned'             => $row['produk_yang_dikembalikan_dananya'] ?? ($row['produk_yang_dikembalikan_dana'] ?? 0),
                 'samples_sent'               => $row['sampel_terkirim'] ?? 0,
                 
