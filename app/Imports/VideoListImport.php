@@ -31,11 +31,6 @@ class VideoListImport implements ToModel, WithHeadingRow
             ['role' => 'AFFILIATOR']
         );
 
-        $product = Product::firstOrCreate(
-            ['id' => $row['product_id']],
-            ['name' => $row['product_name'] ?? null]
-        );
-
         $video = Video::updateOrCreate(
             ['id' => $row['video_id']],
             [
@@ -46,23 +41,33 @@ class VideoListImport implements ToModel, WithHeadingRow
             ]
         );
 
-        VideoProductMetric::updateOrCreate(
-            [
-                'import_history_id' => $this->importHistoryId,
-                'video_id'          => $video->id,
-                'product_id'        => $product->id,
-            ],
-            [
-                'video_gmv'            => $this->cleanCurrency($row['gmv_dari_video_afiliasi'] ?? 0),
-                'orders'               => $row['pesanan_dari_video'] ?? 0,
-                'aov'                  => $this->cleanCurrency($row['aov'] ?? 0),
-                'avg_gmv_per_buyer'    => $this->cleanCurrency($row['rata_rata_gmv_per_pembeli'] ?? 0),
-                'items_sold'           => $row['produk_yang_terjual_melalui_video'] ?? 0,
-                'refunds'              => $this->cleanCurrency($row['pengembalian_dana'] ?? 0),
-                'items_returned'       => $row['produk_yang_dikembalikan_dananya'] ?? ($row['produk_yang_dikembalikan_dana'] ?? 0),
-                'estimated_commission' => $this->cleanCurrency($row['perkiraan_komisi'] ?? 0),
-            ]
-        );
+        // Satu video bisa berisi beberapa produk ("id1,id2"); metrik dicatat ke masing-masing produk.
+        $productIds = array_filter(array_map('trim', explode(',', (string) $row['product_id'])));
+
+        foreach ($productIds as $productId) {
+            $product = Product::firstOrCreate(
+                ['id' => $productId],
+                ['name' => $row['product_name'] ?? 'Produk ' . $productId]
+            );
+
+            VideoProductMetric::updateOrCreate(
+                [
+                    'import_history_id' => $this->importHistoryId,
+                    'video_id'          => $video->id,
+                    'product_id'        => $product->id,
+                ],
+                [
+                    'video_gmv'            => $this->cleanCurrency($row['gmv_dari_video_afiliasi'] ?? 0),
+                    'orders'               => $row['pesanan_dari_video'] ?? 0,
+                    'aov'                  => $this->cleanCurrency($row['aov'] ?? 0),
+                    'avg_gmv_per_buyer'    => $this->cleanCurrency($row['rata_rata_gmv_per_pembeli'] ?? 0),
+                    'items_sold'           => $row['produk_yang_terjual_melalui_video'] ?? 0,
+                    'refunds'              => $this->cleanCurrency($row['pengembalian_dana'] ?? 0),
+                    'items_returned'       => $row['produk_yang_dikembalikan_dananya'] ?? ($row['produk_yang_dikembalikan_dana'] ?? 0),
+                    'estimated_commission' => $this->cleanCurrency($row['perkiraan_komisi'] ?? 0),
+                ]
+            );
+        }
 
         return null;
     }

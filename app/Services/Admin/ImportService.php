@@ -47,8 +47,8 @@ class ImportService
             $importMapping = [
                 'file_core_metrics' => CoreMetricsImport::class,
                 'file_creator_list' => CreatorListImport::class,
-                'file_live_list'    => LiveListImport::class,
                 'file_product_list' => ProductListImport::class,
+                'file_live_list'    => LiveListImport::class,
                 'file_video_list'   => VideoListImport::class,
             ];
 

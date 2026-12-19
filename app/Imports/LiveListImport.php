@@ -31,11 +31,6 @@ class LiveListImport implements ToModel, WithHeadingRow
             ['role' => 'AFFILIATOR']
         );
 
-        $product = Product::firstOrCreate(
-            ['id' => $row['product_id']],
-            ['name' => $row['product_name'] ?? null]
-        );
-
         $liveStream = LiveStream::updateOrCreate(
             ['id' => $row['live_id']],
             [
@@ -46,22 +41,32 @@ class LiveListImport implements ToModel, WithHeadingRow
             ]
         );
 
-        LiveProductMetric::updateOrCreate(
-            [
-                'import_history_id' => $this->importHistoryId,
-                'live_stream_id'    => $liveStream->id,
-                'product_id'        => $product->id,
-            ],
-            [
-                'live_gmv'             => $this->cleanCurrency($row['gmv_dari_live_kreator'] ?? 0),
-                'items_sold'           => $row['produk_yang_terjual_melalui_live'] ?? 0,
-                'refunds'              => $this->cleanCurrency($row['pengembalian_dana'] ?? 0),
-                'items_returned'       => $row['produk_yang_dikembalikan_dananya'] ?? ($row['produk_yang_dikembalikan_dana'] ?? 0),
-                'orders'               => $row['pesanan_dari_live'] ?? 0,
-                'aov'                  => $this->cleanCurrency($row['aov'] ?? 0),
-                'estimated_commission' => $this->cleanCurrency($row['perkiraan_komisi'] ?? 0),
-            ]
-        );
+        // Satu live bisa berisi beberapa produk ("id1,id2"); metrik dicatat ke masing-masing produk.
+        $productIds = array_filter(array_map('trim', explode(',', (string) $row['product_id'])));
+
+        foreach ($productIds as $productId) {
+            $product = Product::firstOrCreate(
+                ['id' => $productId],
+                ['name' => $row['product_name'] ?? 'Produk ' . $productId]
+            );
+
+            LiveProductMetric::updateOrCreate(
+                [
+                    'import_history_id' => $this->importHistoryId,
+                    'live_stream_id'    => $liveStream->id,
+                    'product_id'        => $product->id,
+                ],
+                [
+                    'live_gmv'             => $this->cleanCurrency($row['gmv_dari_live_kreator'] ?? 0),
+                    'items_sold'           => $row['produk_yang_terjual_melalui_live'] ?? 0,
+                    'refunds'              => $this->cleanCurrency($row['pengembalian_dana'] ?? 0),
+                    'items_returned'       => $row['produk_yang_dikembalikan_dananya'] ?? ($row['produk_yang_dikembalikan_dana'] ?? 0),
+                    'orders'               => $row['pesanan_dari_live'] ?? 0,
+                    'aov'                  => $this->cleanCurrency($row['aov'] ?? 0),
+                    'estimated_commission' => $this->cleanCurrency($row['perkiraan_komisi'] ?? 0),
+                ]
+            );
+        }
 
         return null;
     }
