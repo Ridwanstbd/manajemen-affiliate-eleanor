@@ -42,7 +42,8 @@ class VideoListImport implements ToModel, WithHeadingRow
         );
 
         // Satu video bisa berisi beberapa produk ("id1,id2"); metrik dicatat ke masing-masing produk.
-        $productIds = array_filter(array_map('trim', explode(',', (string) $row['product_id'])));
+        // Nilai yang bukan angka (mis. "--" dari TikTok = tanpa produk) dilewati.
+        $productIds = array_filter(array_map('trim', explode(',', (string) $row['product_id'])), 'ctype_digit');
 
         foreach ($productIds as $productId) {
             $product = Product::firstOrCreate(
