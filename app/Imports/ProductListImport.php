@@ -36,10 +36,10 @@ class ProductListImport implements ToModel, WithHeadingRow
                 'product_id'        => $product->id,
             ],
             [
-                'affiliate_gmv'            => $this->cleanCurrency($row['gmv_dari_afiliasi'] ?? 0),
+                'affiliate_gmv'            => $this->cleanCurrency($row['gmv_dari_afiliasi'] ?? $row['gmv_dari_kreator'] ?? 0),
                 'refunds'                  => $this->cleanCurrency($row['pengembalian_dana'] ?? 0),
                 
-                'items_sold'               => $row['produk_yang_terjual_melalui_afiliasi'] ?? ($row['produk_yang_terjual_mel'] ?? 0),
+                'items_sold'               => $row['produk_yang_terjual_melalui_afiliasi'] ?? ($row['produk_yang_terjual_mel'] ?? ($row['produk_yang_terjual_dari_kreator'] ?? 0)),
                 'items_returned'           => $row['produk_yang_dikembalikan_dananya'] ?? ($row['produk_yang_dikembalikan_dana'] ?? 0),
                 'attributed_orders'        => $row['pesanan_teratribusi'] ?? 0,
                 

@@ -39,7 +39,7 @@ class CreatorListImport implements ToModel, WithHeadingRow
                 'estimated_commission' => $this->cleanCurrency($row['perkiraan_komisi'] ?? 0),
                 'attributed_orders'    => $row['pesanan_teratribusi'] ?? 0,
                 'items_sold'           => $row['produk_yang_terjual_melalui_afiliasi'] ?? ($row['produk_yang_terjual_mel'] ?? ($row['produk_yang_terjual_dari_kreator'] ?? 0)),
-                'items_returned'       => $row['produk_yang_dikembalikan'] ?? ($row['produk_yang_dikembalik'] ?? 0),
+                'items_returned'       => $row['produk_yang_dikembalikan'] ?? ($row['produk_yang_dikembalik'] ?? ($row['produk_yang_dikembalikan_dananya'] ?? 0)),
                 'avg_daily_items_sold' => $row['rata_rata_produk_terjual'] ?? ($row['rata_rata_produk_terjua'] ?? 0),
                 'video_count'          => $row['video'] ?? 0,
                 'live_count'           => $row['siaran_live'] ?? 0,
